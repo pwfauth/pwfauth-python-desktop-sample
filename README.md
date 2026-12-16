@@ -1,87 +1,82 @@
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a></p>
-<p align="center">Video tutorials: <a href="https://www.youtube.com/@pwfauth">youtube.com/@pwfauth</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-# PWF Auth Python Desktop Sample
+# PWF Auth for Python desktop apps
 
-This revision uses `pwfauth` **1.5.0**. The requirements file installs the PyPI wheel, pinned by version and SHA-256. Versions before 1.3.0 cannot talk to the current server (it signs its replies with a new key), so update older copies
+Try license keys and account sign-in in a working Tkinter app. Sign in with a test license, pause it in your PWF Auth dashboard and watch the app return to the sign-in screen on the next heartbeat.
 
-An English Tkinter desktop client for the official
-[`pwfauth` Python package](https://pypi.org/project/pwfauth/) (version 1.5.0). The application:
+**Sample 1.2.0** · [Python SDK 1.9.1](https://pypi.org/project/pwfauth/1.9.1/) · [SDK guide](https://pwfauth.com/docs/sdk-python) · [Upgrade guide](MIGRATION.md)
 
-- signs in with a license key;
-- keeps the session alive with the background heartbeat;
-- signs out when the server ends the session;
-- shows the complete login response in a dashboard;
-- keeps a value on the server for the key (a user variable)
+![License overview with time left and a copyable Support ID](docs/dashboard.png)
 
-![The dashboard after signing in](docs/dashboard.png)
+The screenshots show the running app with example data. The interface is in English.
 
-## What it shows
+## Run it
 
-- **Sign in with a license key.** `login()` binds the key to this computer. The
-  dashboard then shows:
-  - the key's status, type, expiry and time left;
-  - who sold the key;
-  - every field of the reply
-- **The kill switch.** `start_heartbeat()` runs after sign-in. When you ban, pause
-  or reset the key in your dashboard, or it expires, the package calls
-  `on_session_ended`, and the app returns to the sign-in page with the reason
-  - The callback runs on the heartbeat thread. The app hands it to the Tkinter
-    thread through a queue, because Tkinter must only be used from its own thread
-  - Moving the PC clock does not dodge it. The package corrects a wrong clock by
-    itself, and a server that keeps refusing the clock ends the session
-- **Move a license to a new PC.** When the key is bound to another computer, the
-  sign-in page offers **Move this license to this PC**. This uses
-  `reset_hardware_id()`, then signs in again. The developer's cooldown applies
-  between two moves (12 hours by default)
+Use Python 3.9 or later with Tkinter. Run `python -m tkinter` to check your installation. On Debian or Ubuntu you may need `python3-tk` and `python3-venv`.
 
-  ![Move this license to this PC](docs/move-license.png)
-
-- **User variables.** After sign-in the app reads `sample_opens`, adds one and
-  saves it with `get_variable()` / `set_variable()`, shows "Opened N times with
-  this key" under the title, and lists every variable of the key
-  (`get_variables()`) in the details table. Open the key in your panel
-  (**Licences → the key → Variables**): the count is there, and a value you
-  change there is what the app reads next time. Variables follow the key to a
-  new PC
-- **Clear errors.** The app shows a plain message when:
-  - there is no internet connection;
-  - the server refuses the application secret (HTTP 401);
-  - a reply claims success without encryption, so it did not come from the license
-    server (a proxy, a hosts-file entry or a fake server);
-  - the secret in `app.py` is still the placeholder
-- **Clean sign-out.** **Sign Out** and closing the window both end the session on
-  the server right away
-
-## Requirements
-
-- Windows 10 or later
-- Python 3.9 or later, with Tkinter (included in the python.org installer)
-
-## Configure
-
-Set your 64-character application secret near the top of `app.py`:
-
-```python
-APP_SECRET = "YOUR_64_CHARACTER_APP_SECRET"
-```
-
-Configure this before distribution and never commit the real secret. The endpoint is fixed to `https://pwfauth.com`; environment overrides are ignored
-
-## Run
-
-Double-click `run.bat`. The first run creates `.venv` and installs the package. Or run:
+**Windows** — Extract the release and double-click `run.bat`. It creates or updates a local virtual environment. To run the same steps in PowerShell, open the project folder and use
 
 ```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
-Upgrading from an older copy of this sample? `run.bat` brings an existing `.venv`
-up to `requirements.txt`, so `pwfauth` 1.5.0 replaces the older version. Without `run.bat`:
+**macOS and Linux**
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
 ```
 
-Network work runs outside the Tkinter thread, so the window never freezes while the
-server answers
+1. Create a test app in [Applications](https://pwfauth.com/applications). Copy the app secret from **App settings**.
+2. Click **Set app secret for this run**. Paste the 64 hexadecimal characters into the masked prompt. Developers can also supply `PWFAUTH_SECRET` through their local environment before launch. The app writes neither value nor credentials to a settings file.
+3. Choose **License key** or **Account**. Use a test key or an existing customer account for that app. A successful sign-in can link this computer to the license or account. Keep developer dashboard credentials out of the sample.
+
+![License key sign-in](docs/login.png)
+
+<details>
+<summary>Sign in with a customer account</summary>
+
+![Customer account sign-in](docs/account.png)
+
+</details>
+
+## Try these workflows
+
+| In the app | What to check |
+| --- | --- |
+| Overview | Check the local expiry time or Lifetime. **Copy ID** copies the eight-digit Support ID for support. |
+| Customer portal | Open [customer sign-in](https://pwfauth.com/customer) in a browser to manage devices or find downloads. The app passes no credentials in the link. |
+| Add-ons | Redeem a test add-on key, then change its access from the dashboard. The list updates on the heartbeat or when you click **Refresh**. |
+| Protected files | Enter the exact resource name from **App settings → Files**. The SDK calls `get_resource()` and checks SHA-256 before the save dialog opens. The file is never executed. |
+| Diagnostics | Copy a summary of versions, sign-in method, interval, add-on count and status. It leaves out keys, account details, device and session IDs. |
+
+![Active add-ons and redemption](docs/addons.png)
+
+<details>
+<summary>Protected files, diagnostics and device transfers</summary>
+
+![Request a protected file by name](docs/files.png)
+![Fields included in the diagnostic summary](docs/diagnostics.png)
+
+When a license key is bound elsewhere, **Move this license to this PC** asks for confirmation before `reset_hardware_id()`. A move removes **every device** on that key. The developer’s self-service settings and cooldown apply. If approval is required, request a transfer through the portal.
+
+![Move confirmation entry point](docs/move-license.png)
+
+</details>
+
+## How it works
+
+- [session.py](session.py) calls `login()` or `account_login()`, checks for a usable session and starts the SDK heartbeat. Key sign-ins also increment the example variable `sample_opens`. This counter can miss simultaneous updates.
+- [app.py](app.py) keeps network calls off the Tk thread. A queue delivers session and add-on events. Sign-out, window close and revocation discard stale results. [ui.py](ui.py) contains the shared Tk widgets.
+- [requirements.txt](requirements.txt) pins the SDK wheel by SHA-256. The SDK verifies signed V2 replies and limits reply sizes. It ends the session after repeated unanswered checks. A `CLIENT_TOO_OLD` refusal means the user needs a newer build.
+
+Keep the app secret out of Git and screenshots. Anyone who controls a desktop app can inspect its local configuration. Enforce access to paid operations on your server.
+
+## Tests
+
+With the virtual environment activated, run `python -m unittest discover -s tests -v`. The tests use Tk and simulated API responses without a production account. For headless Linux, use `xvfb-run -a python -m unittest discover -s tests -v`.
+
+[Customer portal walkthrough](https://youtu.be/9el-Mx-jdGo) · [More tutorials](https://www.youtube.com/@pwfauth) · [MIT license](LICENSE)

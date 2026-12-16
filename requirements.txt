@@ -1,1 +1,1 @@
-pwfauth @ https://files.pythonhosted.org/packages/85/f3/e6930d0122daf6d21b75d3ab30a91c169ce26f7776909f1cd48317c04695/pwfauth-1.5.0-py3-none-any.whl#sha256=42605b5c4a118e71f9029978a379179bf399eaf7f4aa7b7a700eb4a4e51424b5
+pwfauth @ https://files.pythonhosted.org/packages/11/74/e4e61f1a980a01b51387974e55f3d718dc2e816015a840cb4e5324a52574/pwfauth-1.9.1-py3-none-any.whl#sha256=efe27854e26ec05d211b3053f8c50fc28c0f1bd53e216a5ffb446a5b0a4e9dc0

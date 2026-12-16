@@ -1,46 +1,21 @@
-# Upgrading existing applications
+# Move to the Python desktop sample 1.2.0
 
-Existing installed, version-pinned SDKs are unchanged. This release does not modify
-your source tree, app IDs, license keys, users or database. Floating dependency
-ranges can select a new release during a future install/update; use a lockfile and
-test the upgrade before distributing it to customers.
+This release changes the Tkinter example. It uses the official [pwfauth 1.9.1 wheel](https://pypi.org/project/pwfauth/1.9.1/). The sample and library have separate version numbers.
 
-Preserve your own changes: upgrade the SDK dependency in your application, or merge
-the SDK changes into your fork. Do not replace your entire customized application
-with an example repository. Resolve source conflicts normally; no existing remote
-history was rewritten for this release.
+## Upgrade a checkout
 
-## Intentional compatibility changes
+1. Keep a copy of your own edits. Update the checkout or extract the release into a new folder. Keep `app.py`, `session.py`, `ui.py` and `requirements.txt` together.
+2. Run `run.bat` on Windows. For an existing virtual environment elsewhere, activate it, run `python -m pip install -r requirements.txt` and then `python -m pip check`.
+3. Remove any hardcoded `APP_SECRET` from your fork. If a real secret entered source control, rotate it in App settings and update your own deployments. Use the masked prompt with a test application, or set `PWFAUTH_SECRET` in your development process. The sample reads that value at startup. There is no server URL override.
+4. Sign in with a test key and an account. Check that the Support ID matches the panel, then pause a test license and wait for the next heartbeat. Confirm the dashboard closes. Resume the test license afterwards.
+5. Check migrations on existing devices before rolling out. SDK 1.8 changed how Windows reads the machine ID. The SDK can send the previous ID during sign-in. Investigate binding errors before resetting a customer’s devices.
 
-- Only https://pwfauth.com is accepted. Self-hosted/staging/custom origins are rejected.
-- Every HTTP reply must be signed by the production response-signing key. Unsigned
-  mock servers, proxies and CDN error pages fail closed with a security exception.
-- Shared-secret encryption alone no longer authenticates a response.
-- The default transport validates TLS certificates and refuses redirects. Injected
-  custom HttpClient/fetch implementations are trusted application code and must
-  preserve both properties themselves; signature verification still applies.
-- The distributed example applications no longer read app-secret or server-URL
-  environment overrides. Configure the documented source constant or App.config
-  before building, and do not commit real secrets. Core SDK constructors still
-  accept the application's configured app secret.
+## What changed for integrations
 
-Login/heartbeat/logout calls remain available. Session handling, license identifiers
-and application data are not migrated. Existing users do not need replacement keys.
+- **Session verification.** The SDK checks signed V2 replies and rejects unexpected signatures, oversized replies and invalid file hashes. An unanswered heartbeat cannot count as success. Keep the heartbeat running for the full signed-in session. An SDK can only enforce checks in a client that actually runs them.
+- **Device transfers.** A self-service move can disconnect all devices. The sample requires confirmation. When self-service is disabled, use the customer portal or contact the developer.
+- **Diagnostics.** Replace any dependency on the raw JSON view with fields from the SDK in your own code. The sample copies a small allowlist. It omits credentials, session IDs, device IDs, user variable values and contact details. The Support ID has a separate copy button.
+- **Variables.** Key sign-ins still update `sample_opens`. This read/modify/write example is not an atomic counter. The UI no longer lists arbitrary variable values.
+- **Files.** A customer may choose where to save verified data. The example never launches downloaded files. Keep authorization checks on the server.
 
-## Upgrade checklist
-
-1. Preserve a backup/commit of your application's custom changes and dependency lockfile.
-2. Upgrade Python pwfauth to 1.5.0 (versions before 1.3.0 cannot talk to the current server).
-3. Remove alternate server URLs; review custom transports and exception handling.
-4. Test a valid license, invalid license, heartbeat/logout, and offline behavior.
-5. Confirm that a security/transport exception never unlocks protected features.
-6. Rebuild and distribute your application. Old binaries do not update themselves.
-
-The production signing service was deployed before these SDKs and keeps the legacy
-protocol for older clients. Client authentication cannot prevent an attacker from
-patching an executable/source they control; enforce valuable operations server-side.
-
-## Package availability for this sample
-
-The requirements file installs the official pwfauth 1.5.0 wheel from PyPI,
-pinned by its SHA-256 hash.
+For an existing product, merge the relevant parts instead of replacing its source tree. Read the [SDK changelog](https://github.com/pwfauth/pwfauth-python/blob/main/CHANGELOG.md) and [application settings](https://pwfauth.com/docs/applications) before requiring an update.
